@@ -1,0 +1,4 @@
+include README.md VALIDATION.md
+recursive-include configs *.yaml
+recursive-include tests *.py
+recursive-include .github *.yml

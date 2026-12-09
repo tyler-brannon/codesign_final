@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpt2-precision"
+version = "0.1.0"
+description = "GPT-2 on WikiText with configurable FP32, FP16, FP8 and block-scaled weights"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+dependencies = ["torch>=2.6,<3", "numpy>=1.24,<3", "PyYAML>=6,<7",
+                "transformers==4.57.1", "datasets>=3.6,<5"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<9"]
+
+[project.scripts]
+gpt2-precision = "gpt2_precision.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
