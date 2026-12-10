@@ -7,7 +7,10 @@ if [[ ${1:-} == --help ]]; then
     cat <<'HELP'
 Usage: bash check_server.sh [--install-only]
 
-Run this in an interactive GPU session before submitting sweep.slurm. It:
+Run this in an interactive GPU session before submitting sweep.slurm. On TACC
+Lonestar6, keep the project on $SCRATCH and start a session with:
+  idev -p gpu-a100-dev -N 1 -n 1 -t 1:00:00
+The script:
   1. creates the Python environment and downloads GPT-2 and WikiText-2
   2. checks the GPU and runs the project's tests
   3. runs sweep.slurm itself on two goals with little data
@@ -66,7 +69,7 @@ if [[ ! -f $INSTALLED || pyproject.toml -nt $INSTALLED ]]; then
             done
         fi
         if [[ -z ${PYTHON_BIN:-} ]] || ! compatible_python "$PYTHON_BIN"; then
-            printf 'Python 3.10-3.13 is required. Find one with "module spider python", then set\nSERVER_MODULES, or set PYTHON_BIN to a conda Python.\n' >&2
+            printf 'Python 3.10-3.13 is required. See "Run the sweep on Lonestar6" in README.md\nto install one, then set PYTHON_BIN to its path.\n' >&2
             exit 1
         fi
         "$PYTHON_BIN" -m venv "$VENV_DIR"
@@ -155,4 +158,4 @@ print(f"{1000 * step:.0f} ms per batch; roughly {hours:.1f} hours for all {goals
 print("sweep.slurm requests 4 hours. " + ("That should be enough." if hours * 1.5 < 4 else
       f"Submit with --time={math.ceil(hours * 1.5)}:00:00, or submit again to resume."))
 PY
-printf '\nAll checks passed. Short results: %s\nSubmit from %s:\n  sbatch -p PARTITION -A ACCOUNT --gres=gpu:1 sweep.slurm\n(Leave out --gres on sites that reject it, such as TACC.)\n' "$short" "$PROJECT_DIR"
+printf '\nAll checks passed. Short results: %s\nSubmit from %s:\n  sbatch sweep.slurm\n' "$short" "$PROJECT_DIR"

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=goal-sweep
+#SBATCH --partition=gpu-a100-small
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --time=04:00:00
 #SBATCH --output=goal-sweep-%j.out
 #
 # Full precision goal sweep on one GPU. Run check_server.sh in a dev session first.
-# Submit from the project directory, with your cluster's partition and account:
-#   sbatch -p PARTITION -A ACCOUNT --gres=gpu:1 sweep.slurm
-#   sbatch -p PARTITION -A ACCOUNT sweep.slurm      # sites that reject --gres, such as TACC
+# Set up for TACC Lonestar6, which rejects --gres and --mem. Submit from the project directory:
+#   sbatch sweep.slurm
+#   sbatch -A PROJECT sweep.slurm      # if you have several allocations
 # If the job reaches its time limit, submit it again: finished goals are kept.
 # Arguments after sweep.slurm go to sweep_goals.py, for example: --bit-goals 6 8
 #
@@ -53,7 +54,7 @@ printf 'Host: %s | Job: %s | Started: %s\n' "$(hostname)" "${SLURM_JOB_ID:-none}
 if [[ $DEVICE == cuda* ]]; then
     "$PYTHON" -c 'import sys, torch
 if not torch.cuda.is_available():
-    sys.exit("No GPU is visible. Check the partition, and add --gres=gpu:1 if your site needs it.")
+    sys.exit("No GPU is visible. Check that the job is in a GPU partition.")
 print(f"PyTorch {torch.__version__} | {torch.cuda.get_device_name()}")'
 fi
 # check_server.sh has already downloaded everything, so no network is needed.
