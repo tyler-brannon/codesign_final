@@ -1,0 +1,15 @@
+# GPT-2 architecture with random initialization; not a pretrained GPT-2 replica.
+dataset: wikitext-2-raw-v1
+model: gpt2
+init: random
+weight_format: fp32
+compute: fp32
+context_length: 512
+eval_stride: 256
+epochs: 20
+batch_size: 2
+grad_accum_steps: 8
+lr: 0.0003
+min_lr: 0.00003
+warmup_steps: 200
+output: runs/wikitext2-scratch

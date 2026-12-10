@@ -1,0 +1,3 @@
+# Bash and sbatch reject Windows line endings.
+*.sh text eol=lf
+*.slurm text eol=lf

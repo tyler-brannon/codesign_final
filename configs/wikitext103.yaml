@@ -1,0 +1,18 @@
+# Full WikiText-103. joined tokenization needs substantial host RAM during prepare.
+# Set tokenization: line_eos for bounded tokenization memory (a DIFFERENT protocol).
+dataset: wikitext-103-raw-v1
+model: gpt2
+init: pretrained
+tokenization: joined
+weight_format: fp32
+compute: fp32
+context_length: 512
+eval_stride: 256
+epochs: 1
+batch_size: 2
+eval_batch_size: 2
+grad_accum_steps: 8
+lr: 0.00005
+min_lr: 0.000005
+warmup_steps: 500
+output: runs/wikitext103

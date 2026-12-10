@@ -1,0 +1,23 @@
+# No model, tokenizer, or dataset downloads. Not a WikiText benchmark.
+model: tiny
+init: random
+synthetic: true
+synthetic_train_tokens: 97
+synthetic_eval_tokens: 35
+context_length: 16
+eval_stride: 8
+weight_format: block_fp8_e4m3
+compute: fp32
+device: cpu
+epochs: 2
+batch_size: 2
+eval_batch_size: 2
+grad_accum_steps: 2
+lr: 0.001
+min_lr: 0.0001
+warmup_steps: 0
+dropout: 0.1
+workers: 0
+deterministic: true
+log_every: 1
+output: runs/smoke

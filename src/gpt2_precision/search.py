@@ -154,11 +154,13 @@ def format_table(assignment):
 
 
 def search(config, *, checkpoint_path=None, candidates=DEFAULT_CANDIDATES, max_loss_increase=None,
-           target_bits=None, calibration_tokens=4096, selection_tokens=32768, refine_rounds=1):
+           target_bits=None, calibration_tokens=4096, selection_tokens=32768, refine_rounds=1, profile=None):
     """Find, verify, and export a per-tensor format assignment.
 
     Give one goal: max_loss_increase (nats/token on validation; minimize size)
     or target_bits (average stored bits per quantized weight; minimize error).
+    profile maps (tensor, format) to the KL in an earlier sensitivity.csv. It skips
+    the first profiling pass, and is valid only if all settings but the goal match.
     """
     if (max_loss_increase is None) == (target_bits is None):
         raise ValueError("Give exactly one of max_loss_increase and target_bits")
@@ -235,7 +237,11 @@ def search(config, *, checkpoint_path=None, candidates=DEFAULT_CANDIDATES, max_l
               f"validation loss {row['validation_loss_increase']:+.5f}", flush=True)
         return row
 
-    sensitivity, frontier = solve({}, "profile")
+    if profile is None:
+        sensitivity, frontier = solve({}, "profile")
+    else:
+        sensitivity = np.array([[profile[name, fmt] for fmt in candidates] for name in names])
+        frontier = pareto_frontier(costs, sensitivity)
     best = select(frontier)
     if best is None:
         raise ValueError("No mix of these candidates meets max_loss_increase; add fp32 or relax the limit")

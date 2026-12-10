@@ -1,0 +1,23 @@
+# GPT-2 small with per-layer weight formats; see "Mixed precision" in README.md.
+dataset: wikitext-2-raw-v1
+model: gpt2
+init: pretrained
+tokenization: joined
+weight_format: block_fp8_e4m3
+layer_formats:
+  transformer.wte.weight: block_int8
+  transformer.h.0.*: fp16
+  transformer.h.11.*: fp16
+block_size: 32
+quantize_embeddings: true
+compute: fp32
+context_length: 512
+eval_stride: 256
+epochs: 3
+batch_size: 2
+eval_batch_size: 2
+grad_accum_steps: 8
+lr: 0.00005
+min_lr: 0.000005
+warmup_steps: 100
+output: runs/wikitext2-mixed

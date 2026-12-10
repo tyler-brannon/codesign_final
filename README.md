@@ -179,6 +179,35 @@ overrides rules for embeddings. Rules are saved with checkpoints and packed
 files. `block_size` is shared by all block formats. In a sweep, `--formats`
 replaces only the fallback `weight_format`; the rules still apply.
 
+### Search for a mix, and sweep goals
+
+`search` chooses a format per tensor for one goal. `sweep_goals.py` repeats it
+for several goals and compares size, loss, and perplexity:
+
+```bash
+python sweep_goals.py --device cuda
+python sweep_goals.py --device cuda --loss-goals 0.01 0.05 --bit-goals 6 8 --output runs/short-sweep
+```
+
+Default goals are validation loss increases of 0.002, 0.005, 0.01, 0.02, 0.05,
+and 0.1 nats, and averages of 4.5, 5, 6, 7, 8, 9, 10, and 12 bits per weight. The
+output directory holds `summary.csv`, `summary.json`, a chart if matplotlib is
+installed, and one complete search directory per goal. Repeat the same command
+to resume. Choose a goal from validation results; use test results only to
+report it. The `better_uniform` column names any single format that beats
+the mix on that goal, which can happen because the search assumes that errors add.
+
+To run the full sweep on a Slurm cluster, check the setup in an interactive GPU
+session, then submit the job from the project directory:
+
+```bash
+bash check_server.sh   # --help lists options; --install-only needs no GPU
+sbatch -p PARTITION -A ACCOUNT --gres=gpu:1 sweep.slurm
+```
+
+Leave out `--gres` on sites that reject it, such as TACC. Submit the job again
+to resume after a time limit.
+
 ### Block definition and scale rounding
 
 Each selected weight tensor is flattened in contiguous row-major order. Linear
